@@ -1,0 +1,415 @@
+﻿<Window x:Class="AplicacionFormularioExtremoTours.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Iniciar sesión - Extremo Tours"
+        Style="{StaticResource FullScreenKiosk}"
+        Background="#111827"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <!-- ====================== RECURSOS ====================== -->
+    <Window.Resources>
+        <!-- Paleta oscura -->
+        <SolidColorBrush x:Key="ClBg"        Color="#111827"/>
+        <SolidColorBrush x:Key="ClCard"      Color="#1F2937"/>
+        <SolidColorBrush x:Key="ClText"      Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ClTextSoft"  Color="#9CA3AF"/>
+        <SolidColorBrush x:Key="ClInput"     Color="#0B1220"/>
+        <SolidColorBrush x:Key="ClBorder"    Color="#334155"/>
+        <SolidColorBrush x:Key="ClFocus"     Color="#818CF8"/>
+        <SolidColorBrush x:Key="ClAccent"    Color="#6366F1"/>
+
+        <!-- Card -->
+        <Style x:Key="CardShell" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource ClCard}"/>
+            <Setter Property="CornerRadius" Value="26"/>
+            <Setter Property="Padding" Value="36"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#55000000" BlurRadius="28" ShadowDepth="8" Direction="135" Opacity="0.6"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Input host -->
+        <Style x:Key="InputHost" TargetType="Border">
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Background" Value="#0F1524"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#0C0F19" BlurRadius="18" ShadowDepth="6" Direction="135" Opacity="0.45"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Glow foco usuario -->
+        <Style x:Key="FocusUser" TargetType="Border" BasedOn="{StaticResource InputHost}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=txtUsuario}" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource ClFocus}"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="#7088FF" BlurRadius="22" ShadowDepth="0" Opacity="0.85"/>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Glow foco contraseña + fondo claro al escribir oculto o visible -->
+        <Style x:Key="FocusPwd" TargetType="Border" BasedOn="{StaticResource InputHost}">
+            <Style.Triggers>
+                <!-- Password oculto con foco -->
+                <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=pwdOculta}" Value="True">
+                    <Setter Property="Background"  Value="#1A2240"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource ClFocus}"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="#7088FF" BlurRadius="22" ShadowDepth="0" Opacity="0.85"/>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+
+                <!-- Texto visible con foco -->
+                <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=txtVisible}" Value="True">
+                    <Setter Property="Background"  Value="#1A2240"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource ClFocus}"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="#7088FF" BlurRadius="22" ShadowDepth="0" Opacity="0.85"/>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+
+                <!-- Modo visible activo (aunque no haya foco) -->
+                <DataTrigger Binding="{Binding Visibility, ElementName=txtVisible}" Value="Visible">
+                    <Setter Property="Background" Value="#1A2240"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Icono MDL2 -->
+        <Style x:Key="IconGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Foreground" Value="{StaticResource ClTextSoft}"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- TextBox plano -->
+        <Style x:Key="FlatInput" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="16"/>
+            <!-- Padding alineado con PasswordBox -->
+            <Setter Property="Padding" Value="0,8,10,10"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource ClText}"/>
+        </Style>
+
+        <!-- PasswordBox plano (padding conservado) -->
+        <Style x:Key="FlatPwd" TargetType="PasswordBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Padding" Value="0,8,10,10"/>
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        </Style>
+
+        <!-- Botón principal (animado) -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{StaticResource ClAccent}"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                            <Grid.Effect>
+                                <DropShadowEffect Color="#0C0F19" BlurRadius="20" ShadowDepth="6" Direction="135" Opacity="0.6"/>
+                            </Grid.Effect>
+                            <Grid.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1"/>
+                            </Grid.RenderTransform>
+                            <Border x:Name="Bd" CornerRadius="16" Background="{TemplateBinding Background}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" TargetName="Bd" Value="#7C83F6"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.02" Duration="0:0:0.12"/>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.02" Duration="0:0:0.12"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.10"/>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.10"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" TargetName="Bd" Value="#575FE8"/>
+                                <Setter TargetName="Bd" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.99" ScaleY="0.99"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" TargetName="Bd" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Botón icono redondeado base -->
+        <Style x:Key="IconButtonRound" TargetType="Button">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Background" Value="#141B2D"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                            <Grid.Effect>
+                                <DropShadowEffect Color="#0C0F19" BlurRadius="16" ShadowDepth="5" Direction="135" Opacity="0.5"/>
+                            </Grid.Effect>
+                            <Grid.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1"/>
+                            </Grid.RenderTransform>
+                            <Border x:Name="Bd" CornerRadius="16" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1A2240"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.06" Duration="0:0:0.10"/>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.06" Duration="0:0:0.10"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.08"/>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.08"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#182039"/>
+                                <Setter TargetName="Bd" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.98" ScaleY="0.98"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Botón del ojo: estado activo cuando la contraseña está visible -->
+        <Style x:Key="IconButtonRoundPwd" BasedOn="{StaticResource IconButtonRound}" TargetType="Button">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Visibility, ElementName=txtVisible}" Value="Visible">
+                    <Setter Property="Background" Value="#1A2240"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <!-- ====================== LAYOUT ====================== -->
+    <Grid Background="{StaticResource ClBg}">
+        <!-- Barra superior -->
+        <Grid Height="44" VerticalAlignment="Top" Background="#0B1220" MouseLeftButtonDown="TitleBar_DragMove">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+                <Image Source="pack://application:,,,/Assets/logo.jpg" Width="24" Height="24" Margin="0,0,8,0"/>
+                <TextBlock Text="Extremo Tours" Foreground="{StaticResource ClText}" Opacity="0.9" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Width="44" Height="28" Margin="4,0" Click="BtnMin_Click" Background="#141B2D" Foreground="{StaticResource ClText}" Opacity="0.85" BorderThickness="0" Content="—"/>
+                <Button Width="44" Height="28" Margin="0,0,4,0" Click="BtnMax_Click" x:Name="BtnMax" Background="#141B2D" Foreground="{StaticResource ClText}" Opacity="0.85" BorderThickness="0" Content="▢"/>
+                <Button Width="44" Height="28" Margin="0,0,10,0" Click="BtnClose_Click" Background="#B91C1C" Foreground="#FFFFFF" BorderThickness="0" Content="✕"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Card -->
+        <Grid Margin="0,44,0,0">
+            <Border Width="600" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource CardShell}">
+                <StackPanel>
+                    <Image Source="pack://application:,,,/Assets/logo.jpg" Width="90" Height="90" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                    <TextBlock Text="Bienvenido" Foreground="{StaticResource ClText}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,18"/>
+
+                    <!-- Usuario -->
+                    <TextBlock Text="Usuario" Foreground="{StaticResource ClTextSoft}" Margin="4,0,0,6"/>
+                    <Grid Height="50">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="48"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border x:Name="UserBorder" Grid.ColumnSpan="2" Style="{StaticResource FocusUser}"/>
+
+                        <TextBlock Grid.Column="0" Text="&#xE77B;" Style="{StaticResource IconGlyph}"/>
+
+                        <TextBox x:Name="txtUsuario"
+                                 Grid.Column="1"
+                                 Style="{StaticResource FlatInput}"
+                                 TextChanged="txtUsuario_TextChanged"
+                                 KeyDown="txtUsuario_KeyDown"/>
+
+                        <TextBlock x:Name="UserPlaceholder"
+                                   Grid.Column="1"
+                                   Text="Escribe tu usuario"
+                                   Foreground="{StaticResource ClTextSoft}"
+                                   Margin="8,0,8,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"/>
+                    </Grid>
+
+                    <!-- Contraseña -->
+                    <TextBlock Text="Contraseña" Foreground="{StaticResource ClTextSoft}" Margin="4,12,0,6"/>
+                    <Grid Height="50">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="48"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="58"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border x:Name="PwdBorder" Grid.ColumnSpan="3" Style="{StaticResource FocusPwd}" ClipToBounds="False"/>
+
+                        <TextBlock Grid.Column="0" Text="&#xE72E;" Style="{StaticResource IconGlyph}"/>
+
+                        <!-- Password oculto -->
+                        <PasswordBox x:Name="pwdOculta"
+                                     Grid.Column="1"
+                                     Style="{StaticResource FlatPwd}"
+                                     PasswordChanged="pwdOculta_PasswordChanged"
+                                     KeyDown="pwdOculta_KeyDown"
+                                     Visibility="Visible"/>
+
+                        <!-- Texto visible -->
+                        <TextBox x:Name="txtVisible"
+                                 Grid.Column="1"
+                                 Style="{StaticResource FlatInput}"
+                                 Visibility="Collapsed"
+                                 TextChanged="txtVisible_TextChanged"
+                                 KeyDown="txtVisible_KeyDown"/>
+
+                        <TextBlock x:Name="PwdPlaceholder"
+                                   Grid.Column="1"
+                                   Text="Tu contraseña"
+                                   Foreground="{StaticResource ClTextSoft}"
+                                   Margin="8,0,8,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"/>
+
+                        <!-- Botón ojo (refleja estado visible) -->
+                        <Button x:Name="btnVer"
+                                Grid.Column="2"
+                                Style="{StaticResource IconButtonRoundPwd}"
+                                Margin="6,3,6,3"
+                                ToolTip="Ver/Ocultar contraseña"
+                                Click="btnVer_Click"
+                                materialDesign:RippleAssist.IsCentered="True"
+                                materialDesign:RippleAssist.Feedback="#55FFFFFF">
+                            <Grid>
+                                <!-- Ojo abierto -->
+                                <materialDesign:PackIcon x:Name="IconEyeOpen"
+                                                         Kind="EyeOutline"
+                                                         Width="22" Height="22"
+                                                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                         Foreground="{StaticResource ClTextSoft}">
+                                    <materialDesign:PackIcon.Style>
+                                        <Style TargetType="materialDesign:PackIcon">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=txtVisible}" Value="Visible">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </materialDesign:PackIcon.Style>
+                                </materialDesign:PackIcon>
+
+                                <!-- Ojo cerrado -->
+                                <materialDesign:PackIcon x:Name="IconEyeOff"
+                                                         Kind="EyeOffOutline"
+                                                         Width="22" Height="22"
+                                                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                         Foreground="{StaticResource ClTextSoft}">
+                                    <materialDesign:PackIcon.Style>
+                                        <Style TargetType="materialDesign:PackIcon">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=txtVisible}" Value="Visible">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </materialDesign:PackIcon.Style>
+                                </materialDesign:PackIcon>
+                            </Grid>
+                        </Button>
+                    </Grid>
+
+                    <!-- Botón principal -->
+                    <Button x:Name="BtnIngresar"
+                            Content="Iniciar sesión"
+                            Style="{StaticResource PrimaryButton}"
+                            Margin="0,18,0,0"
+                            Click="BtnIngresar_Click"
+                            IsDefault="True"/>
+
+                    <TextBlock x:Name="lblEstado"
+                               Foreground="{StaticResource ClTextSoft}"
+                               Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="© Extremo Tours"
+                       Foreground="{StaticResource ClTextSoft}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Bottom"
+                       Margin="0,0,0,20"/>
+        </Grid>
+    </Grid>
+</Window>

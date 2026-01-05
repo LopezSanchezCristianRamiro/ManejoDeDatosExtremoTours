@@ -1,0 +1,9 @@
+# Secrets
+client_secret.json
+**/client_secret.json
+
+# .NET / Visual Studio (por si acaso)
+bin/
+obj/
+.vs/
+s

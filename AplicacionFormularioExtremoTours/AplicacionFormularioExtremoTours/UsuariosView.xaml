@@ -1,0 +1,230 @@
+﻿<UserControl x:Class="AplicacionFormularioExtremoTours.UsuariosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:System="clr-namespace:System;assembly=mscorlib"
+             Background="Transparent">
+
+    <!-- ====== THEME / ESTILOS (idéntico a Reservas) ====== -->
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="ClPanel"   Color="#0A0F1A"/>
+        <SolidColorBrush x:Key="ClText"    Color="#E5E7EB"/>
+        <SolidColorBrush x:Key="ClSoft"    Color="#9CA3AF"/>
+        <SolidColorBrush x:Key="ClBorder"  Color="#1F2937"/>
+        <SolidColorBrush x:Key="ClRow"     Color="#0B1220"/>
+        <SolidColorBrush x:Key="ClRowAlt"  Color="#0F182A"/>
+        <SolidColorBrush x:Key="ClHeader"  Color="#101827"/>
+        <SolidColorBrush x:Key="ClGrid"    Color="#22304A"/>
+
+        <Style x:Key="CellTextWrap" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="8,4,8,6"/>
+        </Style>
+
+        <Style x:Key="BtnPrimary" TargetType="Button">
+            <Setter Property="MinWidth" Value="70"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#4F46E5"/>
+            <Setter Property="BorderBrush" Value="#4338CA"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="10"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#6366F1"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.6"/>
+                    <Setter Property="Cursor" Value="Arrow"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BtnDanger" BasedOn="{StaticResource BtnPrimary}" TargetType="Button">
+            <Setter Property="Background" Value="#DC2626"/>
+            <Setter Property="BorderBrush" Value="#B91C1C"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#EF4444"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- DataGrid (como Reservas) -->
+        <Style x:Key="RezRowStyle" TargetType="DataGridRow">
+            <Setter Property="Background" Value="{StaticResource ClRow}"/>
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClGrid}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <!-- Altura automática -->
+            <Setter Property="Height" Value="{x:Static System:Double.NaN}"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Style.Triggers>
+                <Trigger Property="AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="{StaticResource ClRowAlt}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{Binding RelativeSource={RelativeSource Self}, Path=Background}"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{Binding RelativeSource={RelativeSource Self}, Path=Background}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RezCellStyle" TargetType="DataGridCell">
+            <Setter Property="BorderBrush" Value="{StaticResource ClGrid}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+
+        <Style x:Key="RezHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{StaticResource ClHeader}"/>
+            <Setter Property="Foreground" Value="{StaticResource ClSoft}"/>
+            <Setter Property="BorderBrush"  Value="{StaticResource ClGrid}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Height" Value="36"/>
+        </Style>
+
+        <Style x:Key="RezGrid" TargetType="DataGrid">
+            <Setter Property="Background" Value="{StaticResource ClPanel}"/>
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="RowHeaderWidth" Value="0"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource ClGrid}"/>
+            <Setter Property="VerticalGridLinesBrush" Value="{StaticResource ClGrid}"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="AlternationCount" Value="2"/>
+            <Setter Property="ColumnHeaderStyle" Value="{StaticResource RezHeaderStyle}"/>
+            <Setter Property="RowStyle" Value="{StaticResource RezRowStyle}"/>
+            <Setter Property="CellStyle" Value="{StaticResource RezCellStyle}"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- ====== LAYOUT ====== -->
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ENCABEZADO -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="Usuarios"
+                       Foreground="{StaticResource ClText}"
+                       FontSize="18" FontWeight="SemiBold"
+                       VerticalAlignment="Center" DockPanel.Dock="Left"/>
+
+            <Button Content="↻" Width="36" Height="32" Margin="12,0,0,0"
+                    Click="BtnRefresh_Click"
+                    Background="#141B2D" Foreground="{StaticResource ClText}"
+                    BorderBrush="{StaticResource ClBorder}" BorderThickness="1"
+                    VerticalAlignment="Center" DockPanel.Dock="Left"/>
+
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                <Button Content="+ Nuevo usuario"
+                        Click="BtnNuevo_Click"
+                        Background="#10B981" BorderBrush="#059669" BorderThickness="1"
+                        Foreground="White" Padding="12,6"
+                        Margin="8,0,0,0" Cursor="Hand"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                <TextBox x:Name="TxtBuscar" Width="280" Height="32" Padding="8"
+                         Background="#0B1220" Foreground="{StaticResource ClText}"
+                         BorderBrush="{StaticResource ClBorder}" BorderThickness="1"
+                         ToolTip="Buscar por nombre, usuario, CI o correo"/>
+                <Button Content="Buscar" Height="32" Margin="8,0,0,0"
+                        Click="BtnBuscar_Click"
+                        Background="#111827" Foreground="{StaticResource ClText}"
+                        BorderBrush="{StaticResource ClBorder}" BorderThickness="1"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- CARD + TABLA -->
+        <Border Grid.Row="1" Background="{StaticResource ClPanel}" CornerRadius="12"
+                BorderBrush="{StaticResource ClBorder}" BorderThickness="1" Padding="10">
+            <DataGrid x:Name="GridUsuarios"
+                      Style="{StaticResource RezGrid}"
+                      AutoGenerateColumns="False"
+                      EnableRowVirtualization="True"
+                      CanUserResizeColumns="False"
+                      CanUserResizeRows="False">
+
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header="Nombre completo" Binding="{Binding NombreCompleto}" Width="240">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CellTextWrap}"/>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <DataGridTextColumn Header="CI" Binding="{Binding Ci}" Width="140">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CellTextWrap}"/>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="140">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CellTextWrap}"/>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <DataGridTextColumn Header="Correo" Binding="{Binding CorreoElectronico}" Width="220">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CellTextWrap}"/>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <DataGridTextColumn Header="Rol" Binding="{Binding Rol}" Width="160">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CellTextWrap}"/>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <DataGridTemplateColumn Header="Acciones" Width="170">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,6,0">
+                                    <Button Style="{StaticResource BtnPrimary}" Content="Editar"
+                                            Tag="{Binding}" Click="BtnEditar_Click"/>
+                                    <Button Style="{StaticResource BtnDanger}" Content="Borrar" Margin="6,0,0,0"
+                                            Tag="{Binding}" Click="BtnBorrar_Click"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

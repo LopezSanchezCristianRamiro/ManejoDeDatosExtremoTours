@@ -1,0 +1,168 @@
+﻿<Window x:Class="AplicacionFormularioExtremoTours.UsuariosAdminWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Administrar usuarios"
+        Width="720" Height="520"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+    <Window.Resources>
+        <SolidColorBrush x:Key="ClBgCard" Color="#0E1526"/>
+        <SolidColorBrush x:Key="ClBgInput" Color="#141B2D"/>
+        <SolidColorBrush x:Key="ClBorder"  Color="#1F2937"/>
+        <SolidColorBrush x:Key="ClText"    Color="#E5E7EB"/>
+        <SolidColorBrush x:Key="ClTextSoft" Color="#9CA3AF"/>
+        <SolidColorBrush x:Key="ClHover" Color="#1F2937"/>
+        <SolidColorBrush x:Key="ClSelected" Color="#374151"/>
+
+        <Style x:Key="TopLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource ClTextSoft}"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="Background" Value="{StaticResource ClBgInput}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Margin" Value="0,4,0,12"/>
+        </Style>
+
+        <!-- Estilo del ítem del combo (líneas del desplegable) -->
+        <Style x:Key="ComboItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="Background" Value="{StaticResource ClBgInput}"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource ClHover}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource ClSelected}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Combo oscuro + popup oscuro -->
+        <Style x:Key="ComboStyled" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="Background" Value="{StaticResource ClBgInput}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Margin" Value="0,4,0,12"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource ComboItemStyle}"/>
+        </Style>
+
+        <!-- Para que el popup use brushes oscuros (sin replantillar el control) -->
+        <Style TargetType="ComboBox" BasedOn="{StaticResource ComboStyled}">
+            <Style.Resources>
+                <!-- Fondo del desplegable -->
+                <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#141B2D"/>
+                <!-- Texto normal -->
+                <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#E5E7EB"/>
+                <!-- Resaltado (seleccionado/hover) -->
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#374151"/>
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF"/>
+            </Style.Resources>
+        </Style>
+
+        <!-- Botones -->
+        <Style x:Key="PrimaryBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#4F46E5"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="NeutralBtn" TargetType="Button" BasedOn="{StaticResource PrimaryBtn}">
+            <Setter Property="Background" Value="#374151"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Crear usuario" Foreground="{StaticResource ClText}"
+                   FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+        <Border Grid.Row="1" Background="{StaticResource ClBgCard}" BorderBrush="{StaticResource ClBorder}"
+                BorderThickness="1" CornerRadius="10" Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- PERSONA -->
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.ColumnSpan="4" Text="Datos de la persona"
+                               Foreground="{StaticResource ClText}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Nombres" Style="{StaticResource TopLabel}"/>
+                        <TextBox x:Name="txtNombres" Style="{StaticResource InputBox}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                        <TextBlock Text="Primer apellido" Style="{StaticResource TopLabel}"/>
+                        <TextBox x:Name="txtPrimerApellido" Style="{StaticResource InputBox}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                        <TextBlock Text="Segundo apellido" Style="{StaticResource TopLabel}"/>
+                        <TextBox x:Name="txtSegundoApellido" Style="{StaticResource InputBox}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3">
+                        <TextBlock Text="CI" Style="{StaticResource TopLabel}"/>
+                        <TextBox x:Name="txtCi" Style="{StaticResource InputBox}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- USUARIO -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Nombre de usuario" Style="{StaticResource TopLabel}"/>
+                        <TextBox x:Name="txtNombreUsuario" Style="{StaticResource InputBox}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                        <TextBlock Text="Correo electrónico" Style="{StaticResource TopLabel}"/>
+                        <TextBox x:Name="txtCorreo" Style="{StaticResource InputBox}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Rol" Style="{StaticResource TopLabel}"/>
+                        <!-- ITEMS VISIBLES EN OSCURO -->
+                        <ComboBox x:Name="cbRol" SelectedIndex="0">
+                            <ComboBoxItem Content="Trabajador"/>
+                            <ComboBoxItem Content="Administrador"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Cancelar" Width="120" Height="36" Style="{StaticResource NeutralBtn}" Click="BtnCancelar_Click"/>
+            <Button Content="Crear usuario" Width="150" Height="36" Margin="12,0,0,0"
+                    Style="{StaticResource PrimaryBtn}" Click="BtnCrear_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

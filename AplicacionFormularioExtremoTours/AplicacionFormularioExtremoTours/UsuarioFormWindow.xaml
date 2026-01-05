@@ -1,0 +1,318 @@
+﻿<Window x:Class="AplicacionFormularioExtremoTours.UsuarioFormWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Editar usuario"
+        Background="#111827"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        MinWidth="960" MinHeight="520">
+    <Window.Resources>
+        <!-- Paleta -->
+        <SolidColorBrush x:Key="ClBg" Color="#0B1220"/>
+        <SolidColorBrush x:Key="ClBgPanel" Color="#0A0F1A"/>
+        <SolidColorBrush x:Key="ClText" Color="#E5E7EB"/>
+        <SolidColorBrush x:Key="ClSoft" Color="#9CA3AF"/>
+        <SolidColorBrush x:Key="ClBorder" Color="#334155"/>
+        <SolidColorBrush x:Key="ClBorder2" Color="#1F2937"/>
+        <SolidColorBrush x:Key="ClHover" Color="#0E1A2C"/>
+        <SolidColorBrush x:Key="ClFocus" Color="#3B82F6"/>
+        <SolidColorBrush x:Key="ClPopup" Color="#0B1220"/>
+        <SolidColorBrush x:Key="ClPopupAlt" Color="#0E1526"/>
+
+        <!-- TextBox (oscuro + redondeado) -->
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="Background" Value="{StaticResource ClBg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource ClBorder2}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#0C172B"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource ClFocus}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ComboBox (oscuro, ocupa TODO, popup ancho = ancho del combo) -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="Background" Value="{StaticResource ClBg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <!-- Cada ítem ocupa todo el ancho -->
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid SnapsToDevicePixels="True">
+                            <Border x:Name="Bd"
+                                    CornerRadius="8"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="36"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Texto seleccionado -->
+                                <ContentPresenter Grid.Column="0" Margin="10,0"
+                                                  VerticalAlignment="Center"
+                                                  Content="{TemplateBinding SelectionBoxItem}"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                  ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+
+                                <!-- Botón flecha 100% dark -->
+                                <ToggleButton x:Name="ToggleButton"
+                                              Grid.Column="1"
+                                              Focusable="False"
+                                              Background="{TemplateBinding Background}"
+                                              BorderThickness="0"
+                                              Cursor="Hand"
+                                              IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                              FocusVisualStyle="{x:Null}">
+                                    <Grid Background="{TemplateBinding Background}">
+                                        <Path HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Data="M 0 0 L 4 4 L 8 0 Z"
+                                              Fill="{StaticResource ClText}"/>
+                                    </Grid>
+                                </ToggleButton>
+                            </Grid>
+
+                            <!-- Lista desplegable: mínimo el ancho del ComboBox -->
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   StaysOpen="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}">
+                                <Border Background="{StaticResource ClPopup}"
+                                        BorderBrush="{StaticResource ClBorder2}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="2"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer CanContentScroll="True"
+                                                  Background="{StaticResource ClPopup}"
+                                                  HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource ClBorder2}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#0C172B"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource ClFocus}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Ítems del ComboBox (oscuro y estirados) -->
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="Background" Value="{StaticResource ClPopup}"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Stretch"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ClPopupAlt}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1E293B"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Botones -->
+        <Style x:Key="BtnSecondary" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="MinWidth" Value="110"/>
+            <Setter Property="Foreground" Value="{StaticResource ClText}"/>
+            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource ClHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BtnPrimary" TargetType="Button" BasedOn="{StaticResource BtnSecondary}">
+            <Setter Property="Background" Value="#10B981"/>
+            <Setter Property="BorderBrush" Value="#059669"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- Etiquetas -->
+        <Style TargetType="TextBlock" x:Key="Lbl">
+            <Setter Property="Foreground" Value="{StaticResource ClSoft}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Editar usuario"
+                   Foreground="{StaticResource ClText}"
+                   FontSize="20"
+                   FontWeight="SemiBold"/>
+
+        <Border Grid.Row="1" Padding="20" Margin="0,14,0,0"
+                Background="{StaticResource ClBgPanel}"
+                BorderBrush="{StaticResource ClBorder2}"
+                BorderThickness="1"
+                CornerRadius="14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="0.8*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Columna izquierda -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,24,14">
+                        <TextBlock Text="Nombres" Style="{StaticResource Lbl}"/>
+                        <TextBox x:Name="TxtNombres"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Margin="0,0,24,14">
+                        <TextBlock Text="Primer apellido" Style="{StaticResource Lbl}"/>
+                        <TextBox x:Name="TxtPrimerApellido"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Margin="0,0,24,14">
+                        <TextBlock Text="Usuario" Style="{StaticResource Lbl}"/>
+                        <TextBox x:Name="TxtNombreUsuario"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Margin="0,0,24,0">
+                        <TextBlock Text="Rol" Style="{StaticResource Lbl}"/>
+                        <!-- Importante: SelectedValuePath para enviar exactamente el valor permitido -->
+                        <ComboBox x:Name="CmbRol" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Administrador" Tag="Administrador"/>
+                            <ComboBoxItem Content="Trabajador"    Tag="Trabajador"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Columna derecha -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                        <TextBlock Text="Segundo apellido" Style="{StaticResource Lbl}"/>
+                        <TextBox x:Name="TxtSegundoApellido"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Margin="0,0,0,14">
+                        <TextBlock Text="CI" Style="{StaticResource Lbl}"/>
+                        <TextBox x:Name="TxtCi"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2">
+                        <TextBlock Text="Correo electrónico" Style="{StaticResource Lbl}"/>
+                        <TextBox x:Name="TxtCorreo"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,12,0,0">
+            <Button Content="Cancelar" Click="BtnCancelar_Click"
+                    Style="{StaticResource BtnSecondary}" Margin="0,0,10,0"/>
+            <Button Content="Guardar"  Click="BtnGuardar_Click"
+                    Style="{StaticResource BtnPrimary}"/>
+        </StackPanel>
+    </Grid>
+</Window>

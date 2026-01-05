@@ -1,0 +1,757 @@
+﻿<UserControl x:Class="AplicacionFormularioExtremoTours.ReservaFormView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:local="clr-namespace:AplicacionFormularioExtremoTours"
+             Background="Transparent">
+
+    <!-- Converters -->
+    <UserControl.Resources>
+        <local:StringNotEmptyConverter x:Key="StringNotEmpty"/>
+        <local:DateHasValueConverter   x:Key="DateHasValue"/>
+        <local:AllTrueMultiConverter   x:Key="AllTrue"/>
+        <local:GreaterThanZeroConverter x:Key="GreaterThanZero"/>
+
+        <!-- ===== Scrollbars (mismo look que ReservasView) ===== -->
+        <Style x:Key="ArrowButtonStyle" TargetType="RepeatButton">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="Background" Value="#232833"/>
+            <Setter Property="BorderBrush" Value="#2F3645"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#C7CFDB"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border x:Name="B" CornerRadius="6"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <TextBlock Text="+" FontSize="14" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#2B3241"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#383F52"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- VERTICAL (ahora con IsDirectionReversed=True para que arriba sea inicio) -->
+        <ControlTemplate x:Key="VerticalScrollBarTemplate" TargetType="ScrollBar">
+            <Grid SnapsToDevicePixels="True" Background="{TemplateBinding Background}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <RepeatButton Grid.Row="0"
+                              Command="ScrollBar.LineUpCommand"
+                              Style="{StaticResource ArrowButtonStyle}"/>
+
+                <Track x:Name="PART_Track"
+                       Grid.Row="1"
+                       Focusable="False"
+                       IsDirectionReversed="True">
+                    <Track.Minimum>
+                        <Binding Path="Minimum" RelativeSource="{RelativeSource TemplatedParent}"/>
+                    </Track.Minimum>
+                    <Track.Maximum>
+                        <Binding Path="Maximum" RelativeSource="{RelativeSource TemplatedParent}"/>
+                    </Track.Maximum>
+                    <Track.Value>
+                        <Binding Path="Value" RelativeSource="{RelativeSource TemplatedParent}" Mode="TwoWay"/>
+                    </Track.Value>
+                    <Track.ViewportSize>
+                        <Binding Path="ViewportSize" RelativeSource="{RelativeSource TemplatedParent}"/>
+                    </Track.ViewportSize>
+                    <Track.Thumb>
+                        <Thumb MinHeight="18">
+                            <Thumb.Template>
+                                <ControlTemplate TargetType="Thumb">
+                                    <Border CornerRadius="8"
+                                            Background="#BFC6D1"
+                                            BorderBrush="#E5E7EB"
+                                            BorderThickness="0.5"/>
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Track.Thumb>
+                </Track>
+
+                <RepeatButton Grid.Row="2"
+                              Command="ScrollBar.LineDownCommand"
+                              Style="{StaticResource ArrowButtonStyle}"/>
+            </Grid>
+        </ControlTemplate>
+
+        <!-- HORIZONTAL (sin invertir) -->
+        <ControlTemplate x:Key="HorizontalScrollBarTemplate" TargetType="ScrollBar">
+            <Grid SnapsToDevicePixels="True" Background="{TemplateBinding Background}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <RepeatButton Grid.Column="0"
+                              Command="ScrollBar.LineLeftCommand"
+                              Style="{StaticResource ArrowButtonStyle}"/>
+
+                <Track x:Name="PART_Track"
+                       Grid.Column="1"
+                       Focusable="False">
+                    <Track.Minimum>
+                        <Binding Path="Minimum" RelativeSource="{RelativeSource TemplatedParent}"/>
+                    </Track.Minimum>
+                    <Track.Maximum>
+                        <Binding Path="Maximum" RelativeSource="{RelativeSource TemplatedParent}"/>
+                    </Track.Maximum>
+                    <Track.Value>
+                        <Binding Path="Value" RelativeSource="{RelativeSource TemplatedParent}" Mode="TwoWay"/>
+                    </Track.Value>
+                    <Track.ViewportSize>
+                        <Binding Path="ViewportSize" RelativeSource="{RelativeSource TemplatedParent}"/>
+                    </Track.ViewportSize>
+                    <Track.Thumb>
+                        <Thumb MinWidth="18">
+                            <Thumb.Template>
+                                <ControlTemplate TargetType="Thumb">
+                                    <Border CornerRadius="8"
+                                            Background="#BFC6D1"
+                                            BorderBrush="#E5E7EB"
+                                            BorderThickness="0.5"/>
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Track.Thumb>
+                </Track>
+
+                <RepeatButton Grid.Column="2"
+                              Command="ScrollBar.LineRightCommand"
+                              Style="{StaticResource ArrowButtonStyle}"/>
+            </Grid>
+        </ControlTemplate>
+
+        <!-- Estilo implícito -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="#1C212C"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Vertical">
+                    <Setter Property="Width" Value="22"/>
+                    <Setter Property="Template" Value="{StaticResource VerticalScrollBarTemplate}"/>
+                </Trigger>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Height" Value="22"/>
+                    <Setter Property="Template" Value="{StaticResource HorizontalScrollBarTemplate}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- ===== /Scrollbars ===== -->
+
+        <!-- Paleta -->
+        <SolidColorBrush x:Key="ClBorder"       Color="#334155"/>
+        <SolidColorBrush x:Key="ClBorderFocus"  Color="#818CF8"/>
+        <SolidColorBrush x:Key="ClBgInput"      Color="#0B1220"/>
+        <SolidColorBrush x:Key="ClBgInputHover" Color="#1A2340"/>
+        <SolidColorBrush x:Key="ClTextMain"     Color="#E5E7EB"/>
+        <SolidColorBrush x:Key="ClTextSoft"     Color="#9CA3AF"/>
+        <SolidColorBrush x:Key="ClDanger"       Color="#B91C1C"/>
+
+        <!-- Inputs -->
+        <Style x:Key="InputBorder" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Background" Value="{StaticResource ClBgInput}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="40"/>
+        </Style>
+
+        <Style x:Key="FocusBorder" TargetType="Border" BasedOn="{StaticResource InputBorder}">
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource ClBorderFocus}"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="InputTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="CaretBrush" Value="#FFFFFF"/>
+        </Style>
+
+        <!-- Botones -->
+        <Style x:Key="BaseButton" TargetType="Button">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.55"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Background" Value="#4F46E5"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="MinWidth" Value="140"/>
+        </Style>
+
+        <Style x:Key="GhostBtn" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Background" Value="#141B2D"/>
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+            <Setter Property="BorderBrush" Value="#1F2937"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="MinWidth" Value="120"/>
+        </Style>
+
+        <!-- DatePicker oscuro -->
+        <Style x:Key="DarkDatePickerTextBox" TargetType="{x:Type DatePickerTextBox}">
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkDatePickerDropDownButton" TargetType="Button">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Background" Value="#141B2D"/>
+            <Setter Property="BorderBrush" Value="#1F2937"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <Path Width="12" Height="12" Stretch="Uniform" Fill="{StaticResource ClTextSoft}"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Data="M19,6 L19,8 L5,8 L5,6 z M17,10 L17,18 L7,18 L7,10 z M6,4 L18,4 C19.1,4 20,4.9 20,6 L20,18 C20,19.1 19.1,20 18,20 L6,20 C4.9,20 4,19.1 4,18 L4,6 C4,4.9 4.9,4 6,4 z"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ClBgInputHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkCalendarItem" TargetType="{x:Type CalendarItem}">
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="Background" Value="{StaticResource ClBgInput}"/>
+        </Style>
+
+        <Style x:Key="DarkCalendar" TargetType="{x:Type Calendar}">
+            <Setter Property="Background" Value="{StaticResource ClBgInput}"/>
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CalendarItemStyle" Value="{StaticResource DarkCalendarItem}"/>
+        </Style>
+
+        <Style x:Key="DarkDatePicker" TargetType="DatePicker">
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+            <Setter Property="Background" Value="{StaticResource ClBgInput}"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="CalendarStyle" Value="{StaticResource DarkCalendar}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DatePicker">
+                        <Grid x:Name="Root" Height="{TemplateBinding Height}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <DatePickerTextBox x:Name="PART_TextBox"
+                                               Grid.Column="0"
+                                               Style="{StaticResource DarkDatePickerTextBox}"/>
+
+                            <Button x:Name="PART_Button"
+                                    Grid.Column="1"
+                                    Style="{StaticResource DarkDatePickerDropDownButton}"
+                                    Focusable="False"/>
+
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   StaysOpen="False"
+                                   AllowsTransparency="True"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   PlacementTarget="{Binding ElementName=Root}">
+                                <Border Background="{StaticResource ClBgInput}"
+                                        BorderBrush="{StaticResource ClBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="4">
+                                    <Calendar x:Name="PART_Calendar"
+                                              CalendarItemStyle="{StaticResource DarkCalendarItem}"
+                                              Style="{StaticResource DarkCalendar}"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DataGrid oscuro -->
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="#0B1220"/>
+            <Setter Property="Foreground" Value="#E5E7EB"/>
+            <Setter Property="BorderBrush" Value="#1F2937"/>
+            <Setter Property="RowBackground" Value="#0B1220"/>
+            <Setter Property="AlternatingRowBackground" Value="#0E1627"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HeadersVisibility" Value="All"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#1F2937"/>
+            <Setter Property="VerticalGridLinesBrush" Value="#1F2937"/>
+            <Setter Property="RowHeight" Value="36"/>
+            <Setter Property="ColumnHeaderHeight" Value="36"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="Foreground" Value="#E5E7EB"/>
+            <Setter Property="BorderBrush" Value="#1F2937"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- =================== LAYOUT =================== -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Nueva reserva" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
+
+        <!-- Scroll normal -->
+        <ScrollViewer x:Name="svFormulario"
+                      Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="RootStack" Margin="0,14,0,0" MaxWidth="980">
+
+                <TextBlock Text="Datos de la reserva" Foreground="{StaticResource ClTextSoft}"
+                           FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+                <!-- ========== Contacto (2 cuadros) ========== -->
+                <TextBlock Text="Contacto" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Nombre del contacto -->
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Nombre del contacto" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ElementName=txtNombreContacto, Path=Text, Converter={StaticResource StringNotEmpty}}" Value="False">
+                                            <Setter Property="BorderBrush" Value="{StaticResource ClDanger}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBox x:Name="txtNombreContacto" Style="{StaticResource InputTextBox}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Método de contacto -->
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="Método (correo o celular)" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                        <Border ToolTip="Ingresa correo (con @) o número de WhatsApp/teléfono">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ElementName=txtMetodoContacto, Path=Text, Converter={StaticResource StringNotEmpty}}" Value="False">
+                                            <Setter Property="BorderBrush" Value="{StaticResource ClDanger}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBox x:Name="txtMetodoContacto" Style="{StaticResource InputTextBox}"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Nota -->
+                <TextBlock Text="Nota" Foreground="{StaticResource ClTextSoft}" Margin="2,10,0,6"/>
+                <Border Height="70">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ElementName=txtNota, Path=Text, Converter={StaticResource StringNotEmpty}}" Value="False">
+                                    <Setter Property="BorderBrush" Value="{StaticResource ClDanger}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBox x:Name="txtNota" Style="{StaticResource InputTextBox}" TextWrapping="Wrap" AcceptsReturn="True"/>
+                </Border>
+
+                <!-- Total + Hotel -->
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="Total (opcional)" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}"/>
+                            </Border.Style>
+                            <TextBox x:Name="txtTotal" Style="{StaticResource InputTextBox}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="Hotel (opcional)" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}"/>
+                            </Border.Style>
+                            <TextBox x:Name="txtHotel" Style="{StaticResource InputTextBox}"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Fechas -->
+                <Grid Margin="0,10,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="Fecha inicio" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}"/>
+                            </Border.Style>
+                            <DatePicker x:Name="dpInicio"
+                                        Style="{StaticResource DarkDatePicker}"
+                                        SelectedDate="{x:Static sys:DateTime.Today}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="Fecha fin" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}"/>
+                            </Border.Style>
+                            <DatePicker x:Name="dpFin"
+                                        Style="{StaticResource DarkDatePicker}"
+                                        DisplayDateStart="{Binding ElementName=dpInicio, Path=SelectedDate}"
+                                        SelectedDate="{x:Static sys:DateTime.Today}"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Secciones -->
+                <Separator Margin="0,6,0,12" Background="#1F2937"/>
+
+                <TextBlock Text="Detalle del plan / servicios" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                <Border Height="120">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}"/>
+                    </Border.Style>
+                    <TextBox x:Name="txtDetallePlan" Style="{StaticResource InputTextBox}" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                </Border>
+
+                <TextBlock Text="Servicios no incluidos" Foreground="{StaticResource ClTextSoft}" Margin="2,10,0,6"/>
+                <Border Height="120">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}"/>
+                    </Border.Style>
+                    <TextBox x:Name="txtNoIncluye" Style="{StaticResource InputTextBox}" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                </Border>
+
+                <TextBlock Text="Recomendaciones" Foreground="{StaticResource ClTextSoft}" Margin="2,10,0,6"/>
+                <Border Height="120">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}"/>
+                    </Border.Style>
+                    <TextBox x:Name="txtRecomendaciones" Style="{StaticResource InputTextBox}" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                </Border>
+
+                <TextBlock Text="Programa (Itinerario)" Foreground="{StaticResource ClTextSoft}" Margin="0,12,0,6" FontWeight="SemiBold"/>
+                <!-- cbDias oculto por compatibilidad -->
+                <ComboBox x:Name="cbDias" Width="0" Height="0" Visibility="Collapsed"/>
+
+                <ItemsControl x:Name="icItinerario" Margin="0,0,0,8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#0B1220" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" Foreground="{StaticResource ClTextSoft}" Margin="0,0,0,6"/>
+                                    <Border Height="120" Background="{StaticResource ClBgInput}" BorderBrush="{StaticResource ClBorder}" BorderThickness="1" CornerRadius="8">
+                                        <TextBox Text="{Binding Contenido, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource InputTextBox}"
+                                                 TextWrapping="Wrap"
+                                                 AcceptsReturn="True"
+                                                 VerticalScrollBarVisibility="Auto"/>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Separator Margin="0,10,0,12" Background="#1F2937"/>
+
+                <!-- TURISTAS -->
+                <TextBlock Text="Turistas de la reserva" Foreground="{StaticResource ClTextSoft}"
+                           FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+                <!-- Form turista + Agregar -->
+                <Border Background="#0B1220" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Fila 1 -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,0">
+                            <TextBlock Text="Nombres" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                            <Border>
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=tNombres, Path=Text, Converter={StaticResource StringNotEmpty}}" Value="False">
+                                                <Setter Property="BorderBrush" Value="{StaticResource ClDanger}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBox x:Name="tNombres" Style="{StaticResource InputTextBox}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,8,0">
+                            <TextBlock Text="Primer apellido" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                            <Border>
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=tPrimerApellido, Path=Text, Converter={StaticResource StringNotEmpty}}" Value="False">
+                                                <Setter Property="BorderBrush" Value="{StaticResource ClDanger}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBox x:Name="tPrimerApellido" Style="{StaticResource InputTextBox}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="8,0,0,0">
+                            <TextBlock Text="Segundo apellido (opcional)" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                            <Border>
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}"/>
+                                </Border.Style>
+                                <TextBox x:Name="tSegundoApellido" Style="{StaticResource InputTextBox}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Fila 2 -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,10,8,0">
+                            <TextBlock Text="Nacionalidad" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                            <Border>
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=tNacionalidad, Path=Text, Converter={StaticResource StringNotEmpty}}" Value="False">
+                                                <Setter Property="BorderBrush" Value="{StaticResource ClDanger}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBox x:Name="tNacionalidad" Style="{StaticResource InputTextBox}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,10,8,0">
+                            <TextBlock Text="Documento identidad" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                            <Border>
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=tDocumento, Path=Text, Converter={StaticResource StringNotEmpty}}" Value="False">
+                                                <Setter Property="BorderBrush" Value="{StaticResource ClDanger}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBox x:Name="tDocumento" Style="{StaticResource InputTextBox}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="8,10,0,0">
+                            <TextBlock Text="Restricción alimento (opcional)" Foreground="{StaticResource ClTextSoft}" Margin="2,0,0,6"/>
+                            <Border>
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource FocusBorder}"/>
+                                </Border.Style>
+                                <TextBox x:Name="tRestriccion" Style="{StaticResource InputTextBox}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Botón Agregar (más claro) -->
+                        <Button Grid.Row="2" Grid.ColumnSpan="3"
+                                Content="Agregar a la lista"
+                                Style="{StaticResource GhostBtn}"
+                                Background="#1E2A40"
+                                BorderBrush="#2A3A55"
+                                Margin="0,12,0,0"
+                                Click="BtnAgregarTurista_Click">
+                            <Button.IsEnabled>
+                                <MultiBinding Converter="{StaticResource AllTrue}">
+                                    <Binding ElementName="tNombres"        Path="Text" Converter="{StaticResource StringNotEmpty}"/>
+                                    <Binding ElementName="tPrimerApellido" Path="Text" Converter="{StaticResource StringNotEmpty}"/>
+                                    <Binding ElementName="tNacionalidad"   Path="Text" Converter="{StaticResource StringNotEmpty}"/>
+                                    <Binding ElementName="tDocumento"      Path="Text" Converter="{StaticResource StringNotEmpty}"/>
+                                </MultiBinding>
+                            </Button.IsEnabled>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- DataGrid con botón Quitar -->
+                <DataGrid x:Name="dgTuristas"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          RowHeaderWidth="0"
+                          Margin="0,0,0,8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nombres"      Binding="{Binding Nombres}"             Width="*"  />
+                        <DataGridTextColumn Header="Primer Ap."   Binding="{Binding PrimerApellido}"      Width="140"/>
+                        <DataGridTextColumn Header="Segundo Ap."  Binding="{Binding SegundoApellido}"     Width="140"/>
+                        <DataGridTextColumn Header="Nacionalidad" Binding="{Binding Nacionalidad}"        Width="140"/>
+                        <DataGridTextColumn Header="Documento"    Binding="{Binding DocumentoIdentidad}"  Width="160"/>
+                        <DataGridTextColumn Header="Restricción"  Binding="{Binding RestriccionAlimento}" Width="180"/>
+                        <DataGridTemplateColumn Header="" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Quitar"
+                                            Style="{StaticResource GhostBtn}"
+                                            Padding="8,4"
+                                            Click="BtnQuitarTurista_Click"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Botones inferiores -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Cancelar" Style="{StaticResource GhostBtn}" Click="BtnCancelar_Click" Margin="0,0,8,0"/>
+            <Button x:Name="btnGuardar" Content="Guardar" Style="{StaticResource PrimaryBtn}" Click="BtnGuardar_Click">
+                <Button.IsEnabled>
+                    <MultiBinding Converter="{StaticResource AllTrue}">
+                        <Binding ElementName="txtNombreContacto" Path="Text"         Converter="{StaticResource StringNotEmpty}"/>
+                        <Binding ElementName="txtMetodoContacto" Path="Text"         Converter="{StaticResource StringNotEmpty}"/>
+                        <Binding ElementName="txtNota"           Path="Text"         Converter="{StaticResource StringNotEmpty}"/>
+                        <Binding ElementName="dpInicio"          Path="SelectedDate"  Converter="{StaticResource DateHasValue}"/>
+                        <Binding ElementName="dpFin"             Path="SelectedDate"  Converter="{StaticResource DateHasValue}"/>
+                        <Binding ElementName="dgTuristas"        Path="Items.Count"   Converter="{StaticResource GreaterThanZero}"/>
+                    </MultiBinding>
+                </Button.IsEnabled>
+            </Button>
+        </StackPanel>
+
+        <!-- OVERLAY DE CARGA -->
+        <Grid x:Name="OverlayGuardando"
+              Grid.RowSpan="3"
+              Background="#88000000"
+              Visibility="Collapsed">
+            <Border Width="320"
+                    Padding="24"
+                    Background="#0B1220"
+                    BorderBrush="#1F2937"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Guardando reserva..." Foreground="{StaticResource ClTextMain}" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,8"/>
+                    <ProgressBar IsIndeterminate="True" Height="10" Margin="0,6,0,0"/>
+                    <TextBlock Text="Por favor espera, no cierres esta ventana." Foreground="{StaticResource ClTextSoft}" FontSize="12" TextAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

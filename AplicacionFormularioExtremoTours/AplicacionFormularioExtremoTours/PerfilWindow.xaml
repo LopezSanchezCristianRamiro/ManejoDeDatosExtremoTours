@@ -1,0 +1,295 @@
+﻿<Window x:Class="AplicacionFormularioExtremoTours.PerfilWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Mi perfil - Extremo Tours"
+        Background="#111827"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        MinWidth="980" MinHeight="640">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="ClCard" Color="#1F2937"/>
+        <SolidColorBrush x:Key="ClPanel" Color="#0F172A"/>
+        <SolidColorBrush x:Key="ClBorder" Color="#334155"/>
+        <SolidColorBrush x:Key="ClBorderFocus" Color="#818CF8"/>
+        <SolidColorBrush x:Key="ClBgInput" Color="#0B1220"/>
+        <SolidColorBrush x:Key="ClTextMain" Color="#E5E7EB"/>
+        <SolidColorBrush x:Key="ClTextSoft" Color="#9CA3AF"/>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource ClCard}"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="20"/>
+        </Style>
+
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+            <Setter Property="Background" Value="{StaticResource ClBgInput}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Padding" Value="12,10"/>
+        </Style>
+
+        <Style x:Key="PwdBox" TargetType="PasswordBox">
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+            <Setter Property="Background" Value="{StaticResource ClBgInput}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Padding" Value="12,10"/>
+        </Style>
+
+        <Style x:Key="GhostBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource ClTextMain}"/>
+            <Setter Property="Background" Value="#141B2D"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ClBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="MinWidth" Value="110"/>
+            <Setter Property="Height" Value="36"/>
+        </Style>
+
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource GhostBtn}">
+            <Setter Property="Background" Value="#4F46E5"/>
+            <Setter Property="BorderBrush" Value="#4F46E5"/>
+        </Style>
+
+        <Style x:Key="IconBtn" TargetType="Button" BasedOn="{StaticResource GhostBtn}">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="MinWidth" Value="44"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Top bar -->
+        <Grid Height="44" Background="{StaticResource ClPanel}" MouseLeftButtonDown="TitleBar_DragMove">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+                <TextBlock Text="Mi perfil" FontWeight="SemiBold"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource GhostBtn}" Width="44" Content="—" Click="BtnMin_Click"/>
+                <Button Style="{StaticResource GhostBtn}" Width="44" x:Name="BtnMax" Content="▢" Click="BtnMax_Click"/>
+                <Button Style="{StaticResource PrimaryBtn}" Width="44" Content="✕" Click="BtnClose_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Content -->
+        <ScrollViewer Margin="16,60,16,16" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="txtTituloPerfil" Text="Datos" FontSize="18" FontWeight="SemiBold"/>
+                            <Button Grid.Column="1" Style="{StaticResource GhostBtn}" Click="BtnBack_Click" Margin="12,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="←" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Atrás"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="240"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                <Border Width="110" Height="110" CornerRadius="55" Background="#4F46E5" Margin="0,4,0,10">
+                                    <TextBlock Text="🧑" FontSize="48" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock x:Name="txtUserName" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                            </StackPanel>
+
+                            <Grid Grid.Column="1" Margin="24,0,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <TextBlock Text="Nombre de usuario" Foreground="{StaticResource ClTextSoft}"/>
+                                    <Border CornerRadius="12" Background="{StaticResource ClBgInput}" BorderBrush="{StaticResource ClBorder}" BorderThickness="1" Height="44">
+                                        <Grid Margin="12,10">
+                                            <TextBlock x:Name="txtNombreUsuario"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                                    <TextBlock Text="Correo electrónico" Foreground="{StaticResource ClTextSoft}"/>
+                                    <Border CornerRadius="12" Background="{StaticResource ClBgInput}" BorderBrush="{StaticResource ClBorder}" BorderThickness="1" Height="44">
+                                        <Grid Margin="12,10">
+                                            <TextBlock x:Name="txtCorreo"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="2" Margin="0,0,0,10">
+                                    <TextBlock Text="Nombres" Foreground="{StaticResource ClTextSoft}"/>
+                                    <Border CornerRadius="12" Background="{StaticResource ClBgInput}" BorderBrush="{StaticResource ClBorder}" BorderThickness="1" Height="44">
+                                        <Grid Margin="12,10">
+                                            <TextBlock x:Name="txtNombres"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="3" Margin="0,0,0,10">
+                                    <TextBlock Text="Apellidos" Foreground="{StaticResource ClTextSoft}"/>
+                                    <Border CornerRadius="12" Background="{StaticResource ClBgInput}" BorderBrush="{StaticResource ClBorder}" BorderThickness="1" Height="44">
+                                        <Grid Margin="12,10">
+                                            <TextBlock x:Name="txtApellidos"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="4">
+                                    <TextBlock Text="CI / Documento" Foreground="{StaticResource ClTextSoft}"/>
+                                    <Border CornerRadius="12" Background="{StaticResource ClBgInput}" BorderBrush="{StaticResource ClBorder}" BorderThickness="1" Height="44">
+                                        <Grid Margin="12,10">
+                                            <TextBlock x:Name="txtCI"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Cambiar contraseña -->
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Cambiar contraseña" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <TextBlock Grid.Row="1" Text="La nueva contraseña debe tener al menos 8 caracteres."
+                                   Foreground="{StaticResource ClTextSoft}" Margin="0,0,0,12"/>
+
+                        <!-- Fila 1: Contraseña actual -->
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Contraseña actual" Foreground="{StaticResource ClTextSoft}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="50"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <PasswordBox x:Name="pwdActual" Style="{StaticResource PwdBox}"
+                                                 Grid.Column="0" PasswordChanged="Pwd_Changed"/>
+                                    <TextBox x:Name="txtActual" Style="{StaticResource Input}" Grid.Column="0"
+                                             Visibility="Collapsed" TextChanged="Txt_Changed"/>
+
+                                    <Button x:Name="btnToggleActual" Grid.Column="1" Style="{StaticResource IconBtn}"
+                                            Click="ToggleActual_Click" Content="👁"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Fila 2: Nueva y Confirmación en la MISMA fila -->
+                        <Grid Grid.Row="3" Margin="0,12,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Nueva -->
+                            <StackPanel Grid.Column="0" Grid.Row="0" Margin="0,0,8,0">
+                                <TextBlock Text="Nueva contraseña" Foreground="{StaticResource ClTextSoft}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="50"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <PasswordBox x:Name="pwdNueva" Style="{StaticResource PwdBox}"
+                                                 Grid.Column="0" PasswordChanged="Pwd_Changed"/>
+                                    <TextBox x:Name="txtNueva" Style="{StaticResource Input}" Grid.Column="0"
+                                             Visibility="Collapsed" TextChanged="Txt_Changed"/>
+
+                                    <Button x:Name="btnToggleNueva" Grid.Column="1" Style="{StaticResource IconBtn}"
+                                            Click="ToggleNueva_Click" Content="👁"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Confirmación -->
+                            <StackPanel Grid.Column="1" Grid.Row="0" Margin="8,0,0,0">
+                                <TextBlock Text="Confirmar nueva contraseña" Foreground="{StaticResource ClTextSoft}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="50"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <PasswordBox x:Name="pwdConfirm" Style="{StaticResource PwdBox}"
+                                                 Grid.Column="0" PasswordChanged="Pwd_Changed"/>
+                                    <TextBox x:Name="txtConfirm" Style="{StaticResource Input}" Grid.Column="0"
+                                             Visibility="Collapsed" TextChanged="Txt_Changed"/>
+
+                                    <Button x:Name="btnToggleConfirm" Grid.Column="1" Style="{StaticResource IconBtn}"
+                                            Click="ToggleConfirm_Click" Content="👁"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Botón Guardar -->
+                            <StackPanel Grid.Column="2" Grid.Row="0" VerticalAlignment="Bottom">
+                                <Button Content="Guardar cambio" Style="{StaticResource PrimaryBtn}" 
+                                        Click="BtnCambiarPwd_Click"/>
+                            </StackPanel>
+
+                            <!-- Barra de coincidencia -->
+                            <StackPanel Grid.ColumnSpan="3" Grid.Row="1" Margin="0,10,0,0">
+                                <Border x:Name="MatchBar" Height="6" CornerRadius="3" Background="#374151"/>
+                                <TextBlock x:Name="lblMatch" Foreground="{StaticResource ClTextSoft}" 
+                                           Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

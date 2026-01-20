@@ -38,7 +38,9 @@ namespace AplicacionFormularioExtremoToursBackend.Abstractions
         Task<bool> ReemplazarTuristasDeReservaAsync(long idReserva, List<TuristaUpdate> turistas, IEnumerable<long> idsEliminar);
         Task<bool> ActualizarDocumentoReservaEnSitioAsync(long idReserva);
         // Usuarios + Persona
-        Task<List<UserPersonaVM>> ObtenerUsuariosConPersonaAsync(string filtro = "");
+        Task<List<UserPersonaVM>> ObtenerUsuariosConPersonaAsync(string filtro = "", bool verInactivos = false);
+        Task<bool> ActivarUsuarioAsync(long idUsuario);
+
         Task<bool> BorrarUsuarioAsync(long idUsuario);                   // soft-delete: estado = 0
         Task<bool> ActualizarUsuarioYPersonaAsync(UserPersonaVM model);  // update en ambas tablas (sin tocar estado)
         Task<string?> GenerarDocumentoReservaAsync(long idReserva, string detallePlan, string noIncluye, string recomendaciones, string itinerarioPlano);

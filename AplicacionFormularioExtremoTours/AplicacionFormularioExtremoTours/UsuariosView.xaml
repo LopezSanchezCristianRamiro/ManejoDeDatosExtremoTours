@@ -165,6 +165,65 @@
                         Click="BtnBuscar_Click"
                         Background="#111827" Foreground="{StaticResource ClText}"
                         BorderBrush="{StaticResource ClBorder}" BorderThickness="1"/>
+
+                <CheckBox x:Name="ChkVerInactivos"
+          Margin="14,0,0,0"
+          VerticalAlignment="Center"
+          FontSize="15"
+          FontWeight="SemiBold"
+          Cursor="Hand"
+          Checked="ChkVerInactivos_Changed"
+          Unchecked="ChkVerInactivos_Changed">
+
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox">
+                            <!-- Estado por defecto: ACTIVOS -->
+                            <Setter Property="Foreground" Value="#22C55E"/>
+                            <Setter Property="Content" Value="Cuentas activas"/>
+
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="CheckBox">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                                            <!-- Caja -->
+                                            <Border x:Name="Box"
+                                    Width="22" Height="22"
+                                    CornerRadius="5"
+                                    BorderThickness="2"
+                                    BorderBrush="{TemplateBinding Foreground}"
+                                    Margin="0,0,8,0"/>
+
+                                            <!-- Texto -->
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <ControlTemplate.Triggers>
+
+                                            <!-- Cuando está marcado -->
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Box" Property="Background" Value="#EF4444"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="#EF4444"/>
+                                                <Setter Property="Foreground" Value="#EF4444"/>
+                                                <Setter Property="Content" Value="Cuentas desactivadas"/>
+                                            </Trigger>
+
+                                            <!-- Cuando NO está marcado -->
+                                            <Trigger Property="IsChecked" Value="False">
+                                                <Setter TargetName="Box" Property="Background" Value="Transparent"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="#22C55E"/>
+                                                <Setter Property="Foreground" Value="#22C55E"/>
+                                                <Setter Property="Content" Value="Cuentas activas"/>
+                                            </Trigger>
+
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
+
             </StackPanel>
         </DockPanel>
 
@@ -210,14 +269,35 @@
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
 
-                    <DataGridTemplateColumn Header="Acciones" Width="170">
+                    <DataGridTemplateColumn Header="Acciones" Width="210">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,6,0">
+                                    <!-- Editar igual que antes -->
                                     <Button Style="{StaticResource BtnPrimary}" Content="Editar"
-                                            Tag="{Binding}" Click="BtnEditar_Click"/>
-                                    <Button Style="{StaticResource BtnDanger}" Content="Borrar" Margin="6,0,0,0"
-                                            Tag="{Binding}" Click="BtnBorrar_Click"/>
+                        Tag="{Binding}" Click="BtnEditar_Click"/>
+
+                                    <!-- Botón de acción: Borrar o Activar según Estado -->
+                                    <Button x:Name="BtnAccion"
+                        Margin="6,0,0,0"
+                        Tag="{Binding}"
+                        Click="BtnAccion_Click">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource BtnDanger}">
+                                                <!-- Por defecto: BORRAR (usuarios activos) -->
+                                                <Setter Property="Content" Value="Borrar"/>
+
+                                                <Style.Triggers>
+                                                    <!-- Si Estado == 0 -> ACTIVAR (verde) -->
+                                                    <DataTrigger Binding="{Binding Estado}" Value="0">
+                                                        <Setter Property="Content" Value="Activar"/>
+                                                        <Setter Property="Background" Value="#22C55E"/>
+                                                        <Setter Property="BorderBrush" Value="#16A34A"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

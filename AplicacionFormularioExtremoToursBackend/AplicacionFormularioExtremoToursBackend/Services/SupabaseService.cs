@@ -2386,51 +2386,90 @@ namespace AplicacionFormularioExtremoToursBackend.Services
             return after?.Estado == 0;
         }
 
-        public async Task<List<UserPersonaVM>> ObtenerUsuariosConPersonaAsync(string filtro = "")
+        public async Task<List<UserPersonaVM>> ObtenerUsuariosConPersonaAsync(string filtro = "", bool verInactivos = false)
         {
-            var usuarios = (await _client.From<UsuarioRow>()
-                                         .Select("*")
-                                         .Filter("estado", Operator.Equals, 1)
-                                         .Get()).Models;
+            // OJO: usar int, NO short (la librería no acepta short en Filter)
+            int estado = verInactivos ? 0 : 1;
 
-            if (usuarios.Count == 0) return new();
+            // 1) Traer usuarios filtrados por estado
+            var usuariosResp = await _client.From<UsuarioRow>()
+                .Select("idUsuario,idPersona,nombreUsuario,correoElectronico,rol,estado")
+                .Filter("estado", Supabase.Postgrest.Constants.Operator.Equals, estado)
+                .Get();
 
-            var personaIds = usuarios.Select(u => u.IdPersona ?? 0)
-                                     .Where(id => id > 0)
-                                     .Distinct()
-                                     .ToArray();
+            var usuarios = usuariosResp.Models;
+            if (usuarios == null || usuarios.Count == 0)
+                return new List<UserPersonaVM>();
 
-            if (personaIds.Length == 0) return new();
+            // 2) Traer todas las personas (evitamos IN)
+            var personasResp = await _client.From<PersonaRow>()
+                .Select("idPersona,nombres,primerApellido,segundoApellido,ci")
+                .Get();
 
-            var personas = (await _client.From<PersonaRow>()
-                                         .Select("*")
-                                         .Filter("idPersona", Operator.In, personaIds.Cast<object>().ToArray())
-                                         .Get()).Models;
+            var personas = personasResp.Models;
+            if (personas == null || personas.Count == 0)
+                return new List<UserPersonaVM>();
 
-            var results = from u in usuarios
-                          join p in personas on (u.IdPersona ?? 0) equals p.IdPersona
-                          where string.IsNullOrWhiteSpace(filtro)
-                                || (p.Nombres ?? "").ToLower().Contains(filtro.ToLower())
-                                || (p.PrimerApellido ?? "").ToLower().Contains(filtro.ToLower())
-                                || (p.SegundoApellido ?? "").ToLower().Contains(filtro.ToLower())
-                                || (u.NombreUsuario ?? "").ToLower().Contains(filtro.ToLower())
-                                || (p.Ci ?? "").ToLower().Contains(filtro.ToLower())
-                          orderby p.Nombres, p.PrimerApellido, p.SegundoApellido
-                          select new UserPersonaVM
-                          {
-                              IdUsuario = u.IdUsuario,
-                              IdPersona = p.IdPersona,
-                              NombreUsuario = u.NombreUsuario,
-                              CorreoElectronico = u.CorreoElectronico,
-                              Rol = u.Rol,
-                              Estado = u.Estado,
-                              Nombres = p.Nombres,
-                              PrimerApellido = p.PrimerApellido,
-                              SegundoApellido = p.SegundoApellido,
-                              Ci = p.Ci
-                          };
+            // 3) Join en memoria + filtro de texto
+            string f = (filtro ?? "").Trim().ToLower();
 
-            return results.ToList();
+            var results =
+                (from u in usuarios
+                 where u.IdPersona.HasValue
+                 join p in personas on u.IdPersona.Value equals p.IdPersona
+                 let nombreCompleto = $"{p.Nombres} {p.PrimerApellido} {p.SegundoApellido}"
+                                        .Replace("  ", " ")
+                                        .Trim()
+                 where string.IsNullOrWhiteSpace(f)
+                    || nombreCompleto.ToLower().Contains(f)
+                    || (u.NombreUsuario ?? "").ToLower().Contains(f)
+                    || (u.CorreoElectronico ?? "").ToLower().Contains(f)
+                    || (p.Ci ?? "").ToLower().Contains(f)
+                    || (p.Nombres ?? "").ToLower().Contains(f)
+                    || (p.PrimerApellido ?? "").ToLower().Contains(f)
+                    || (p.SegundoApellido ?? "").ToLower().Contains(f)
+                 orderby p.Nombres, p.PrimerApellido, p.SegundoApellido
+                 select new UserPersonaVM
+                 {
+                     IdUsuario = u.IdUsuario,
+                     IdPersona = p.IdPersona,
+                     NombreUsuario = u.NombreUsuario,
+                     CorreoElectronico = u.CorreoElectronico,
+                     Rol = u.Rol,
+                     Estado = u.Estado,
+                     Nombres = p.Nombres,
+                     PrimerApellido = p.PrimerApellido,
+                     SegundoApellido = p.SegundoApellido,
+                     Ci = p.Ci
+                 }).ToList();
+
+            return results;
         }
+
+
+
+        public async Task<bool> ActivarUsuarioAsync(long idUsuario)
+        {
+            var res = await _client.From<UsuarioRow>()
+                .Filter("idUsuario", Operator.Equals, idUsuario)
+                .Set(x => x.Estado, (short)1)
+                .Set(x => x.FechaActualizacion, DateTimeOffset.UtcNow)
+                .Update();
+
+            if (res?.ResponseMessage?.IsSuccessStatusCode != true)
+            {
+                var body = await res!.ResponseMessage!.Content.ReadAsStringAsync();
+                throw new Exception($"Activar usuario {(int)res.ResponseMessage.StatusCode}: {body}");
+            }
+
+            var after = (await _client.From<UsuarioRow>()
+                                      .Select("estado")
+                                      .Filter("idUsuario", Operator.Equals, idUsuario)
+                                      .Get()).Models.FirstOrDefault();
+
+            return after?.Estado == 1;
+        }
+
+
     }
 }

@@ -141,7 +141,7 @@ Saludos."
             const int smtpPort = 587;                     // <- CAMBIAR si aplica
             const bool enableSsl = true;
             const string smtpUser = "extremotourssoporte@gmail.com"; // <- CAMBIAR
-            const string smtpPass = "cegglnehqrdwfdel";              // <- CAMBIAR
+            const string smtpPass = "odrjhvsgupyujwog";              // <- CAMBIAR
 
             using var client = new SmtpClient(smtpHost, smtpPort)
             {

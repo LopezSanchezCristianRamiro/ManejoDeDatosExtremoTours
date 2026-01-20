@@ -112,24 +112,28 @@ namespace AplicacionFormularioExtremoTours
 
                 if (id.HasValue)
                 {
-                    // Traer perfil para obtener nombre y ROL
+                    // Traer perfil para obtener nombre, ROL y ESTADO
                     var perfil = await App.SupabaseService.ObtenerPerfilAsync(id.Value);
-                    var userName = perfil?.NombreUsuario ?? user;
-                    var rol = perfil?.Rol ?? "Usuario";
+
+                    // Si no hay perfil, o está inactivo (estado != 1), bloquear login
+                    if (perfil == null || perfil.Estado != 1)
+                    {
+                        lblEstado.Text = "La cuenta está desactivada. Contacte al administrador.";
+                        return;
+                    }
+
+                    var userName = perfil.NombreUsuario ?? user;
+                    var rol = perfil.Rol ?? "Usuario";
 
                     var main = new MainWindow(id.Value, userName, rol)
                     {
                         WindowState = WindowState.Maximized
                     };
 
-                    // 1) reasignar ventana principal
                     Application.Current.MainWindow = main;
-
-                    // 2) mostrar main (sin Owner para que no dependa del login)
                     main.Owner = null;
                     main.Show();
 
-                    // 3) ocultar y cerrar el login seguro en el Dispatcher
                     Dispatcher.BeginInvoke(new Action(() =>
                     {
                         this.Hide();

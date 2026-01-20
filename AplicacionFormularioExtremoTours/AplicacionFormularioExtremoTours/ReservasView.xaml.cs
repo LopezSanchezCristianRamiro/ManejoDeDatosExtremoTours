@@ -26,7 +26,7 @@ namespace AplicacionFormularioExtremoTours
         private readonly string _userName;
 
         public ObservableCollection<ReservaRowVM> Reservas { get; } = new();
-
+        public bool EsAdministrador { get; }
         private ICollectionView _vista;
         private string _q = string.Empty;
         private DateTime? _desde = null;

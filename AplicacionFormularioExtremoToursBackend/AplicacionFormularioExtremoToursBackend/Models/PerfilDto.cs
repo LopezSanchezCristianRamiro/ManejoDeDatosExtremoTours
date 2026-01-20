@@ -9,5 +9,6 @@ namespace AplicacionFormularioExtremoToursBackend.Models
         public string Apellidos { get; set; } = "";
         public string CI { get; set; } = "";
         public string? Rol { get; set; }   // <- NUEVO
+        public short? Estado { get; set; }
     }
 }

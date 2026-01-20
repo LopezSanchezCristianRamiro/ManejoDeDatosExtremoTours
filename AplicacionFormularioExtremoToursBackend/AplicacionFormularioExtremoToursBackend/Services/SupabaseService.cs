@@ -150,15 +150,17 @@ namespace AplicacionFormularioExtremoToursBackend.Services
 
         public async Task<PerfilDto?> ObtenerPerfilAsync(long idUsuario)
         {
+            // 1) Primero traemos al usuario, incluyendo el ESTADO
             var userResp = await ClientOrThrow()
                 .From<UsuarioRow>()
-                .Select("idUsuario,nombreUsuario,correoElectronico,idPersona,rol") // <- rol
+                .Select("idUsuario,nombreUsuario,correoElectronico,idPersona,rol,estado")
                 .Filter("idUsuario", Pg.Constants.Operator.Equals, idUsuario)
                 .Get();
 
             var usuario = userResp.Models.FirstOrDefault();
             if (usuario == null) return null;
 
+            // 2) Luego, si tiene persona asociada, traemos sus datos
             PersonaRow? persona = null;
             if (usuario.IdPersona.HasValue)
             {
@@ -171,10 +173,12 @@ namespace AplicacionFormularioExtremoToursBackend.Services
                 persona = personaResp.Models.FirstOrDefault();
             }
 
+            // 3) Armamos apellidos
             var apellidos = string.Join(" ",
                 new[] { persona?.PrimerApellido, persona?.SegundoApellido }
                     .Where(s => !string.IsNullOrWhiteSpace(s)));
 
+            // 4) Devolvemos el DTO con ESTADO incluido
             return new PerfilDto
             {
                 NombreUsuario = usuario.NombreUsuario ?? "",
@@ -182,7 +186,8 @@ namespace AplicacionFormularioExtremoToursBackend.Services
                 Nombres = persona?.Nombres ?? "",
                 Apellidos = apellidos,
                 CI = persona?.Ci ?? "",
-                Rol = usuario.Rol
+                Rol = usuario.Rol,
+                Estado = usuario.Estado   // <- aquí ya llega con el valor 1, 0, etc.
             };
         }
 

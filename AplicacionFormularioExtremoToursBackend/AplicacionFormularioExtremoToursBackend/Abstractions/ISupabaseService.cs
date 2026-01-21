@@ -30,7 +30,7 @@ namespace AplicacionFormularioExtremoToursBackend.Abstractions
         Task<long> InsertarTuristaAsync(TuristaRow row);
         Task<ReservaConTuristasDto> ObtenerReservaConTuristasPorIdAsync(long idReserva);
 
-
+        Task<bool> ActualizarEstadoReservaAsync(long idReserva, int nuevoEstado);
         // NUEVO: actualizar cabecera de reserva
         Task<bool> ActualizarReservaAsync(ReservaUpdate update);
 

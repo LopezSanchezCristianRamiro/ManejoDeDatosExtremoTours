@@ -26,12 +26,15 @@ namespace AplicacionFormularioExtremoTours
         private readonly string _userName;
 
         public ObservableCollection<ReservaRowVM> Reservas { get; } = new();
-        public bool EsAdministrador { get; }
+
+        public bool EsAdmin { get; private set; }
+
         private ICollectionView _vista;
         private string _q = string.Empty;
         private DateTime? _desde = null;
         private DateTime? _hasta = null;
         private bool _soloHoy = false;
+        private bool _verInactivas = false; // false = activas (estado 1), true = desactivadas (estado 0)
 
         public ICommand EditarCommand { get; }
         public ICommand BorrarCommand { get; }
@@ -40,9 +43,11 @@ namespace AplicacionFormularioExtremoTours
         public event Action? NuevaReservaRequested;
         public event Action<long>? EditarReservaRequested;
 
-        public ReservasView(ISupabaseService svc, long userId, string userName)
+        public ReservasView(ISupabaseService svc, long userId, string userName, string rolActual)
         {
             InitializeComponent();
+
+            EsAdmin = string.Equals(rolActual, "Administrador", StringComparison.OrdinalIgnoreCase);
 
             _svc = svc;
             _userId = userId;
@@ -62,7 +67,41 @@ namespace AplicacionFormularioExtremoTours
             {
                 if (o is not ReservaRowVM vm) return;
 
-                var r = MessageBox.Show(
+                // ===== Caso 1: reserva desactivada -> ACTIVAR =====
+                if (vm.Estado == 0)
+                {
+                    var r = MessageBox.Show(
+                        $"¿Activar la reserva #{vm.IdReserva}?\n\n" +
+                        $"Contacto: {vm.Contacto}",
+                        "Confirmar activación",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question);
+
+                    if (r != MessageBoxResult.Yes) return;
+
+                    try
+                    {
+                        var ok = await _svc.ActualizarEstadoReservaAsync(vm.IdReserva, 1);
+                        if (!ok)
+                        {
+                            MessageBox.Show("No se pudo activar la reserva.", "Aviso",
+                                MessageBoxButton.OK, MessageBoxImage.Information);
+                            return;
+                        }
+
+                        await CargarAsync();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"No se pudo activar la reserva: {ex.Message}", "Error",
+                            MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+
+                    return;
+                }
+
+                // ===== Caso 2: reserva activa -> BORRAR (lo que ya tenías) =====
+                var resp = MessageBox.Show(
                     $"¿Borrar la reserva #{vm.IdReserva}?\n\n" +
                     $"Contacto: {vm.Contacto}\n" +
                     $"Fechas: {vm.FechaInicio:yyyy-MM-dd} → {vm.FechaFin:yyyy-MM-dd}",
@@ -70,7 +109,7 @@ namespace AplicacionFormularioExtremoTours
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
 
-                if (r != MessageBoxResult.Yes) return;
+                if (resp != MessageBoxResult.Yes) return;
 
                 var owner = Window.GetWindow(this);
                 var dlg = new PasswordDialog(
@@ -79,8 +118,8 @@ namespace AplicacionFormularioExtremoTours
                     Owner = owner
                 };
 
-                var ok = dlg.ShowDialog();
-                if (ok != true) return;
+                var okDlg = dlg.ShowDialog();
+                if (okDlg != true) return;
 
                 var password = dlg.Password?.Trim() ?? string.Empty;
                 if (string.IsNullOrEmpty(password))
@@ -189,8 +228,18 @@ namespace AplicacionFormularioExtremoTours
                 var lista = await _svc.ObtenerReservasConTuristasAsync();
 
                 Reservas.Clear();
+
+                // Estado objetivo según checkbox: 1 = activas, 0 = desactivadas
+                var estadoObjetivo = _verInactivas ? 0 : 1;
+
                 foreach (var dto in lista)
                 {
+                    // Si el DTO tiene estado, filtramos aquí
+                    // (si por alguna razón dto.Estado es null, lo tratamos como 1)
+                    int estadoDto = dto.Estado ?? 1;
+                    if (estadoDto != estadoObjetivo)
+                        continue;
+
                     // Contacto como NOTAS completas (sin truncar)
                     var contactoNotas = dto.Contacto ?? string.Empty;
 
@@ -205,6 +254,7 @@ namespace AplicacionFormularioExtremoTours
                         FechaFin = dto.FechaFin ?? dto.FechaInicio ?? DateTime.Today,
                         EncargadoNombre = dto.EncargadoNombre ?? string.Empty,
                         Turistas = dto.Turistas?.ToList() ?? new List<string>(),
+                        Estado = estadoDto
                     };
 
                     if (vm.Turistas?.Any() == true)
@@ -230,6 +280,16 @@ namespace AplicacionFormularioExtremoTours
         private bool FiltrarReserva(object obj)
         {
             if (obj is not ReservaRowVM r) return false;
+
+            // 0) Estado (activas / desactivadas)
+            if (_verInactivas)
+            {
+                if (r.Estado != 0) return false;
+            }
+            else
+            {
+                if (r.Estado != 1) return false;
+            }
 
             // 1) Fechas
             var fecha = r.FechaInicio.Date;
@@ -334,6 +394,14 @@ namespace AplicacionFormularioExtremoTours
             NuevaReservaRequested?.Invoke();
         }
 
+        // ===== Checkbox de reservas activas / desactivadas =====
+        private async void ChkVerReservasInactivas_Changed(object sender, RoutedEventArgs e)
+        {
+            _verInactivas = (sender as ToggleButton)?.IsChecked == true;
+            // Recargamos desde BD para respetar el estado actual de cada reserva
+            await CargarAsync();
+        }
+
         // ================== SCROLL SUAVE EN DATAGRID (rueda) ==================
         private void DataGrid_SmoothWheel(object sender, MouseWheelEventArgs e)
         {
@@ -371,6 +439,7 @@ namespace AplicacionFormularioExtremoTours
     public class ReservaRowVM
     {
         public long IdReserva { get; set; }
+
         public string Contacto { get; set; } = ""; // NOTAS (texto largo)
         public string Nota { get; set; } = "";
         public decimal Total { get; set; }
@@ -381,6 +450,9 @@ namespace AplicacionFormularioExtremoTours
         public List<string> Turistas { get; set; } = new();
         public string TuristasTexto { get; set; } = "";
         public string? DocumentoUrl { get; set; }
+
+        // 0 = desactivada, 1 = activa
+        public int Estado { get; set; } = 1;
     }
 
     public class RelayCommand : ICommand
@@ -407,11 +479,8 @@ namespace AplicacionFormularioExtremoTours
             add { CommandManager.RequerySuggested += value; }
             remove { CommandManager.RequerySuggested -= value; }
         }
-
-
-      
-
     }
+
     public class MetodoContactoConverter : IValueConverter, IMultiValueConverter
     {
         private static readonly Regex EmailRx =
@@ -461,7 +530,7 @@ namespace AplicacionFormularioExtremoTours
 
         // IMultiValueConverter: se usa para decidir el icono (glifo) en XAML
         // values[0] = Contacto (string); values[1] = TextBlock (self) que pide el glifo
-        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object[] values, Type targetTypes, object parameter, CultureInfo culture)
         {
             var s = values != null && values.Length > 0 ? values[0] as string : null;
             var (tipo, _) = Detectar(s);
@@ -475,6 +544,7 @@ namespace AplicacionFormularioExtremoTours
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
             => Array.Empty<object>();
     }
+
     public class ContactoSoloNotasConverter : IValueConverter
     {
         private static readonly Regex EmailRx =
@@ -501,6 +571,18 @@ namespace AplicacionFormularioExtremoTours
             limpio = Regex.Replace(limpio, @"\s{2,}", " ").Trim();
 
             return string.IsNullOrWhiteSpace(limpio) ? "—" : limpio;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => Binding.DoNothing;
+    }
+    public class EstadoReservaToAccionTextoConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var estado = 1;
+            if (value is int i) estado = i;
+            return estado == 0 ? "Activar" : "Borrar";
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

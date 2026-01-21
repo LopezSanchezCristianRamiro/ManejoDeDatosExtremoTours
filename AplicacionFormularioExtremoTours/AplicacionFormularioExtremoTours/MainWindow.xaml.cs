@@ -43,8 +43,9 @@ namespace AplicacionFormularioExtremoTours
 
         private async Task MostrarListadoReservasAsync()
         {
-            // Crea la vista listado
-            var view = new ReservasView(App.SupabaseService, _userId, _userName);
+            // Crea la vista listado  (AQUÍ SE ARREGLA: se pasa _rol)
+            var view = new ReservasView(App.SupabaseService, _userId, _userName, _rol);
+
             // Eventos para navegar desde el listado
             view.NuevaReservaRequested += () => MostrarFormularioReserva(null);
             view.EditarReservaRequested += id => AbrirEditarReservaWindow(id);

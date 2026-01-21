@@ -7,7 +7,8 @@
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
              TextOptions.TextFormattingMode="Display"
-             TextOptions.TextRenderingMode="ClearType">
+             TextOptions.TextRenderingMode="ClearType"
+             x:Name="Root">
 
     <!-- =================== PALETA =================== -->
     <UserControl.Resources>
@@ -26,10 +27,10 @@
         <SolidColorBrush x:Key="ClAccent"  Color="#4F46E5"/>
         <SolidColorBrush x:Key="ClAccentSoft" Color="#7C83F6"/>
 
-        <!-- Converter para extraer método de contacto desde el texto de Contacto -->
+        <!-- Converters -->
         <local:MetodoContactoConverter x:Key="MetodoContacto"/>
-        <!-- NUEVO: converter para mostrar SOLO notas en Contacto -->
         <local:ContactoSoloNotasConverter x:Key="ContactoSoloNotas"/>
+        <local:EstadoReservaToAccionTextoConverter x:Key="EstadoToAccionTexto" />
 
         <!-- ===== util ===== -->
         <Style x:Key="CellTextWrap" TargetType="TextBlock">
@@ -40,7 +41,7 @@
             <Setter Property="Margin" Value="10,6,10,6"/>
         </Style>
 
-        <!-- TextBox “nota” solo lectura, multilínea, envuelve hasta sin espacios -->
+        <!-- TextBox “nota” solo lectura -->
         <Style x:Key="ReadOnlyNote" TargetType="TextBox">
             <Setter Property="Foreground" Value="{StaticResource ClText}"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -296,6 +297,7 @@
         </Style>
 
         <!-- =================== DATEPICKER =================== -->
+        <!-- (todo lo de DatePicker igual que lo tenías, lo dejo tal cual) -->
         <Style x:Key="DarkDatePickerTextBox" TargetType="{x:Type DatePickerTextBox}">
             <Setter Property="Foreground" Value="{StaticResource ClText}"/>
             <Setter Property="Background" Value="{StaticResource ClInput}"/>
@@ -420,7 +422,6 @@
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Setter Property="Padding" Value="12,10"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <!-- Encabezados CENTRADOS -->
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Height" Value="40"/>
         </Style>
@@ -497,7 +498,6 @@
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
             <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource ClGrid}"/>
             <Setter Property="VerticalGridLinesBrush" Value="{StaticResource ClGrid}"/>
-            <!-- Desplazamiento más fluido en rueda -->
             <EventSetter Event="PreviewMouseWheel" Handler="DataGrid_SmoothWheel"/>
         </Style>
     </UserControl.Resources>
@@ -518,7 +518,6 @@
                            FontSize="18" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="0,0,14,0"/>
 
-                <!-- Botón REFRESH con ícono vectorial de recargar -->
                 <Button Style="{StaticResource BtnNeumo}" Width="40" Height="34" Click="BtnRefresh_Click" ToolTip="Recargar" Margin="0,0,18,0">
                     <Viewbox Width="16" Height="16">
                         <Path Data="M 8,1 A7,7 0 1 1 1.5,8 H3.5 A5.5,5.5 0 1 0 8,2.5 V0 L11,3 8,6 V3.5"
@@ -527,7 +526,6 @@
                     </Viewbox>
                 </Button>
 
-                <!-- TG HOY -->
                 <ToggleButton x:Name="TgHoy" Width="120" Height="34"
                               Checked="TgHoy_Checked" Unchecked="TgHoy_Unchecked"
                               Background="{StaticResource ClInput}" Foreground="{StaticResource ClText}"
@@ -594,6 +592,53 @@
                     </Grid>
                 </Border>
 
+                <!-- CHECKBOX ESTADO RESERVAS -->
+                <CheckBox x:Name="ChkVerReservasInactivas"
+                          Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                          Margin="0,6,0,0"
+                          VerticalAlignment="Center"
+                          FontSize="15"
+                          FontWeight="SemiBold"
+                          Cursor="Hand"
+                          Checked="ChkVerReservasInactivas_Changed"
+                          Unchecked="ChkVerReservasInactivas_Changed">
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox">
+                            <Setter Property="Foreground" Value="#22C55E"/>
+                            <Setter Property="Content" Value="Reservas activas"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="CheckBox">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border x:Name="Box"
+                                                    Width="22" Height="22"
+                                                    CornerRadius="5"
+                                                    BorderThickness="2"
+                                                    BorderBrush="{TemplateBinding Foreground}"
+                                                    Margin="0,0,8,0"/>
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Box" Property="Background" Value="#EF4444"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="#EF4444"/>
+                                                <Setter Property="Foreground" Value="#EF4444"/>
+                                                <Setter Property="Content" Value="Reservas desactivadas"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="False">
+                                                <Setter TargetName="Box" Property="Background" Value="Transparent"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="#22C55E"/>
+                                                <Setter Property="Foreground" Value="#22C55E"/>
+                                                <Setter Property="Content" Value="Reservas activas"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
+
                 <!-- LIMPIAR FILTROS -->
                 <Button Grid.Row="1" Grid.Column="2"
                         Margin="0,6,0,0"
@@ -625,7 +670,7 @@
                       TextOptions.TextRenderingMode="ClearType">
 
                 <DataGrid.Columns>
-                    <!-- CONTACTO (como notas multilínea) -->
+                    <!-- CONTACTO -->
                     <DataGridTemplateColumn Header="Contacto" Width="320">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -635,7 +680,6 @@
                                         <ScrollViewer VerticalScrollBarVisibility="Auto"
                                                       HorizontalScrollBarVisibility="Disabled"
                                                       MaxHeight="80">
-                                            <!-- CAMBIO: usar converter para dejar SOLO notas -->
                                             <TextBox Text="{Binding Contacto, Converter={StaticResource ContactoSoloNotas}}"
                                                      Style="{StaticResource ReadOnlyNote}"/>
                                         </ScrollViewer>
@@ -645,12 +689,11 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <!-- MÉTODO DE CONTACTO (detectado con converter) -->
+                    <!-- MÉTODO DE CONTACTO -->
                     <DataGridTemplateColumn Header="Método de contacto" Width="240">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Margin="10,6,10,6">
-                                    <!-- Icono dinámico simple: si contiene @ (email) usa sobre; si no, teléfono -->
                                     <TextBlock Margin="0,0,8,0"
                                                FontFamily="{StaticResource IconFont}"
                                                Foreground="{StaticResource ClSoft}">
@@ -740,32 +783,64 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
+                    <!-- ACCIONES -->
                     <DataGridTemplateColumn Header="Acciones" Width="200">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
-                                    <Button Style="{StaticResource BtnPrimary}"
-                        Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        CommandParameter="{Binding}">
+
+                                    <!-- EDITAR: solo admin y solo si la reserva está activa -->
+                                    <Button Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource BtnPrimary}">
+                                                <Style.Triggers>
+                                                    <!-- no admin => oculto -->
+                                                    <DataTrigger Binding="{Binding DataContext.EsAdmin, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <!-- reserva desactivada => oculto -->
+                                                    <DataTrigger Binding="{Binding Estado}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0"/>
                                             <TextBlock Text="Editar"/>
                                         </StackPanel>
                                     </Button>
 
-                                    <Button Style="{StaticResource BtnDanger}" Margin="8,0,0,0"
-                        Command="{Binding DataContext.BorrarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        CommandParameter="{Binding}">
+                                    <!-- BORRAR / ACTIVAR: solo admin, texto cambia según estado -->
+                                    <Button Margin="8,0,0,0"
+                                            Command="{Binding DataContext.BorrarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource BtnDanger}">
+                                                <Style.Triggers>
+                                                    <!-- no admin => oculto -->
+                                                    <DataTrigger Binding="{Binding DataContext.EsAdmin, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <!-- estado 0 => Activar (verde) -->
+                                                    <DataTrigger Binding="{Binding Estado}" Value="0">
+                                                        <Setter Property="Background" Value="#10B981"/>
+                                                        <Setter Property="BorderBrush" Value="#059669"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0"/>
-                                            <TextBlock Text="Borrar"/>
+                                            <TextBlock Text="{Binding Estado, Converter={StaticResource EstadoToAccionTexto}}"/>
                                         </StackPanel>
                                     </Button>
+
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-
 
                 </DataGrid.Columns>
             </DataGrid>

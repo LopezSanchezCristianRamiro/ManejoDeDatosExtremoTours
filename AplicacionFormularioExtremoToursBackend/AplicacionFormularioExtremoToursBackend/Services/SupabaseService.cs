@@ -209,7 +209,6 @@ namespace AplicacionFormularioExtremoToursBackend.Services
             var resResp = await client
                 .From<ReservaRow>()
                 .Select("idReserva,contacto,nota,total,hotel,estado,fechaInicio,fechaFin,idUsuario")
-                .Filter("estado", Pg.Constants.Operator.Equals, 1)
                 .Order("fechaInicio", Pg.Constants.Ordering.Descending)
                 .Get();
 
@@ -2386,66 +2385,91 @@ namespace AplicacionFormularioExtremoToursBackend.Services
             return after?.Estado == 0;
         }
 
-        public async Task<List<UserPersonaVM>> ObtenerUsuariosConPersonaAsync(string filtro = "", bool verInactivos = false)
+       public async Task<List<UserPersonaVM>> ObtenerUsuariosConPersonaAsync(string filtro = "", bool verInactivos = false)
+{
+    // OJO: usar int, NO short (la librería no acepta short en Filter)
+    int estado = verInactivos ? 0 : 1;
+
+    // 1) Traer usuarios filtrados por estado
+    var usuariosResp = await _client.From<UsuarioRow>()
+        .Select("idUsuario,idPersona,nombreUsuario,correoElectronico,rol,estado")
+        .Filter("estado", Supabase.Postgrest.Constants.Operator.Equals, estado)
+        .Get();
+
+    var usuarios = usuariosResp.Models;
+    if (usuarios == null || usuarios.Count == 0)
+        return new List<UserPersonaVM>();
+
+    // 2) Traer todas las personas (evitamos IN)
+    var personasResp = await _client.From<PersonaRow>()
+        .Select("idPersona,nombres,primerApellido,segundoApellido,ci")
+        .Get();
+
+    var personas = personasResp.Models;
+    if (personas == null || personas.Count == 0)
+        return new List<UserPersonaVM>();
+
+    // 3) Join en memoria + filtro de texto
+    string f = (filtro ?? "").Trim().ToLower();
+
+    var results =
+        (from u in usuarios
+         where u.IdPersona.HasValue
+         join p in personas on u.IdPersona.Value equals p.IdPersona
+         let nombreCompleto = $"{p.Nombres} {p.PrimerApellido} {p.SegundoApellido}"
+                                .Replace("  ", " ")
+                                .Trim()
+         where string.IsNullOrWhiteSpace(f)
+            || nombreCompleto.ToLower().Contains(f)
+            || (u.NombreUsuario ?? "").ToLower().Contains(f)
+            || (u.CorreoElectronico ?? "").ToLower().Contains(f)
+            || (p.Ci ?? "").ToLower().Contains(f)
+            || (p.Nombres ?? "").ToLower().Contains(f)
+            || (p.PrimerApellido ?? "").ToLower().Contains(f)
+            || (p.SegundoApellido ?? "").ToLower().Contains(f)
+         orderby p.Nombres, p.PrimerApellido, p.SegundoApellido
+         select new UserPersonaVM
+         {
+             IdUsuario = u.IdUsuario,
+             IdPersona = p.IdPersona,
+             NombreUsuario = u.NombreUsuario,
+             CorreoElectronico = u.CorreoElectronico,
+             Rol = u.Rol,
+             Estado = u.Estado,
+             Nombres = p.Nombres,
+             PrimerApellido = p.PrimerApellido,
+             SegundoApellido = p.SegundoApellido,
+             Ci = p.Ci
+         }).ToList();
+
+    return results;
+}
+
+        public async Task<bool> ActualizarEstadoReservaAsync(long idReserva, int nuevoEstado)
         {
-            // OJO: usar int, NO short (la librería no acepta short en Filter)
-            int estado = verInactivos ? 0 : 1;
+            var client = ClientOrThrow();
 
-            // 1) Traer usuarios filtrados por estado
-            var usuariosResp = await _client.From<UsuarioRow>()
-                .Select("idUsuario,idPersona,nombreUsuario,correoElectronico,rol,estado")
-                .Filter("estado", Supabase.Postgrest.Constants.Operator.Equals, estado)
+            // 1) Leer la fila actual completa
+            var getResp = await client
+                .From<ReservaRow>()
+                .Select("*")
+                .Filter("idReserva", Pg.Constants.Operator.Equals, idReserva)
                 .Get();
 
-            var usuarios = usuariosResp.Models;
-            if (usuarios == null || usuarios.Count == 0)
-                return new List<UserPersonaVM>();
+            var row = getResp.Models.FirstOrDefault();
+            if (row == null)
+                return false;
 
-            // 2) Traer todas las personas (evitamos IN)
-            var personasResp = await _client.From<PersonaRow>()
-                .Select("idPersona,nombres,primerApellido,segundoApellido,ci")
-                .Get();
+            // 2) Cambiar solo estado
+            row.Estado = (short?)nuevoEstado;
 
-            var personas = personasResp.Models;
-            if (personas == null || personas.Count == 0)
-                return new List<UserPersonaVM>();
+            // 3) Guardar de nuevo la fila (ya tiene contacto, total, etc.)
+            var updResp = await client
+                .From<ReservaRow>()
+                .Update(row);
 
-            // 3) Join en memoria + filtro de texto
-            string f = (filtro ?? "").Trim().ToLower();
-
-            var results =
-                (from u in usuarios
-                 where u.IdPersona.HasValue
-                 join p in personas on u.IdPersona.Value equals p.IdPersona
-                 let nombreCompleto = $"{p.Nombres} {p.PrimerApellido} {p.SegundoApellido}"
-                                        .Replace("  ", " ")
-                                        .Trim()
-                 where string.IsNullOrWhiteSpace(f)
-                    || nombreCompleto.ToLower().Contains(f)
-                    || (u.NombreUsuario ?? "").ToLower().Contains(f)
-                    || (u.CorreoElectronico ?? "").ToLower().Contains(f)
-                    || (p.Ci ?? "").ToLower().Contains(f)
-                    || (p.Nombres ?? "").ToLower().Contains(f)
-                    || (p.PrimerApellido ?? "").ToLower().Contains(f)
-                    || (p.SegundoApellido ?? "").ToLower().Contains(f)
-                 orderby p.Nombres, p.PrimerApellido, p.SegundoApellido
-                 select new UserPersonaVM
-                 {
-                     IdUsuario = u.IdUsuario,
-                     IdPersona = p.IdPersona,
-                     NombreUsuario = u.NombreUsuario,
-                     CorreoElectronico = u.CorreoElectronico,
-                     Rol = u.Rol,
-                     Estado = u.Estado,
-                     Nombres = p.Nombres,
-                     PrimerApellido = p.PrimerApellido,
-                     SegundoApellido = p.SegundoApellido,
-                     Ci = p.Ci
-                 }).ToList();
-
-            return results;
+            return updResp.Models?.Any() == true;
         }
-
 
 
         public async Task<bool> ActivarUsuarioAsync(long idUsuario)
